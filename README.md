@@ -1,36 +1,31 @@
 <p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/hq-night.svg">
-  <img src="assets/hq-day.svg" width="100%" alt="El Walid Kadura. I run engineering like a company, and the staff are AI agents. Cutaway of an office tower: Walid runs the control room in a suit. Below, a project manager, dispatchers, five coders, testers and reviewers move tickets along, a memory floor feeds everyone, and the work ships to GolfN and Tamafit.">
+  <img src="assets/hq-day.svg" width="100%" alt="El Walid Kadura, Senior Tech Lead. I run engineering like a company, and the staff are AI agents. Walid works at his computer, and the screen projects a whole office tower: project managers, dispatchers, two floors of coders, testers, reviewers, a context floor and a memory archive.">
 </picture>
 </p>
 
-I'm a full-stack engineer. I build products people use, and I build the team of AI agents that helps me ship them.
+I'm a senior full-stack engineer and tech lead. I build products people use, and I lead the team of AI agents that helps me ship them. The whole company runs from my computer.
 
 ## How the company runs
 
-- **Project manager:** turns what I ask for into clear tickets.
-- **Dispatchers:** launch, track and retry the work, five tickets at a time.
-- **Coders:** one ticket each, in an isolated copy of the code.
-- **Testers:** no proof, no pass. A broken ticket goes back to the same coder with a report. You can watch one get sent back in the picture.
-- **Reviewers:** read the change against its goal and say what they could not verify.
-- **Memory:** what an agent learns on one ticket is there for the next one.
+- **Project managers** turn what I ask for into clear tickets.
+- **Dispatchers** launch the work, track it and retry it when it fails.
+- **Coders** take one ticket each, in an isolated copy of the code.
+- **Testers** want proof. A broken ticket goes back to the same coder with a report. Watch for the red one.
+- **Reviewers** read the change against its goal and say what they could not verify.
+- **Context** gives each agent the docs, code and rules its ticket needs, and leaves out the rest.
+- **Memory** keeps what one agent learned for the next one.
 
 I set the direction, and I have the last word.
 
-## What I build
+## Experience
 
 <p align="center">
   <a href="https://www.golfn.com"><img src="assets/golfn.svg" width="410" alt="GolfN: the golf app that rewards your game. 3D GPS, scoring and stats, and points you spend on gear. iOS and Android."></a>
   <a href="https://tamafit.app"><img src="assets/tamafit.svg" width="410" alt="Tamafit: a 3D avatar that trains with you and levels up muscle by muscle, from Rookie to Champion. iOS and Android."></a>
-</p>
-
-## Where I've worked
-
-<p align="center">
-  <img src="assets/the-spider.svg" width="410" alt="The Spider, San Francisco. Full-stack engineer. Built HexMAP features to plan fibre networks across the United States.">
+  <img src="assets/the-spider.svg" width="410" alt="The Spider, San Francisco. Full-stack engineer. Built multiple apps for clients, like HexMAP for fibre network maps.">
   <img src="assets/visiperf.svg" width="410" alt="Visiperf, Belfort, 2020 to 2023. Full-stack developer. Built the products service, a new invoicing service and the gateways.">
-  <img src="assets/g-scop.svg" width="410" alt="G-SCOP lab, Grenoble, summer 2020. AI developer. Trained reinforcement learning models for industry, in TensorFlow.">
   <img src="assets/utbm.svg" width="410" alt="UTBM, Belfort, 2020 to 2023. Engineering degree, a master's in computer science. Before that, a two-year degree at IUT2 in Grenoble.">
 </p>
 
