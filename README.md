@@ -1,41 +1,50 @@
 <p align="center">
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/studio-night.svg">
-  <img src="assets/studio-day.svg" width="100%" alt="El Walid Kadura. I run a software studio where the staff are agents. Cutaway of a building: V takes the brief, the PM writes tickets, a server dispatches five coders at once, a tester can say no, and Walid has the last word from a deckchair.">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/hq-night.svg">
+  <img src="assets/hq-day.svg" width="100%" alt="El Walid Kadura. I run engineering like a company, and the staff are AI agents. Cutaway of an office tower: Walid runs the control room in a suit. Below, a project manager, dispatchers, five coders, testers and reviewers move tickets along, a memory floor feeds everyone, and the work ships to GolfN and Tamafit.">
 </picture>
 </p>
 
-I'm a full-stack engineer. These days, most of my work is building the system that builds the software: agents that plan, code, test and review, and the rules that keep them honest.
+I'm a full-stack engineer. I build products people use, and I build the team of AI agents that helps me ship them.
 
-## How a ticket gets through the building
+## How the company runs
 
-1. **I talk to V.** By voice or text, from my phone or my watch. V is allowed to talk to one agent only: the PM.
-2. **The PM writes the tickets.** From there a plain server takes over. It launches, tracks, retries and closes the work, so nothing depends on a model remembering to.
-3. **Up to five coders work at once.** One ticket, one session, one isolated git worktree.
-4. **A tester starts on its own.** No proof, no pass. If something is broken, the ticket goes back to the same coder with a report. You can watch one get sent back in the picture.
-5. **I have the last word.** I look at the result and close the ticket.
+- **Project manager:** turns what I ask for into clear tickets.
+- **Dispatchers:** launch, track and retry the work, five tickets at a time.
+- **Coders:** one ticket each, in an isolated copy of the code.
+- **Testers:** no proof, no pass. A broken ticket goes back to the same coder with a report. You can watch one get sent back in the picture.
+- **Reviewers:** read the change against its goal and say what they could not verify.
+- **Memory:** what an agent learns on one ticket is there for the next one.
 
-## What's inside
+I set the direction, and I have the last word.
+
+## What I build
 
 <p align="center">
-  <img src="assets/v.svg" width="410" alt="V: my voice assistant. I talk, it briefs the PM. When something needs me, it calls my phone.">
-  <img src="assets/edub-dev.svg" width="410" alt="Edub Dev: the control room. One ticket, one agent session, then an automatic tester.">
-  <img src="assets/code-review.svg" width="410" alt="Code review: agents push branches. I read the diff on my phone, comment a line, and the agent gets the message.">
-  <img src="assets/edub-design.svg" width="410" alt="Edub Design: agents draw the screens. I pin a comment on a button, and one of them goes and fixes it.">
-  <a href="https://election-2027.web.app"><img src="assets/election-2027.svg" width="410" alt="Présidentielle 2027: neutral facts on the French election, every one sourced and dated. 61 documents, a website, open data, and an MCP server with 11 tools."></a>
-  <img src="assets/daily-apps.svg" width="410" alt="Daily apps: to-dos, notes, TV, travels and games in one monorepo, on the web and on my wrist.">
+  <a href="https://www.golfn.com"><img src="assets/golfn.svg" width="410" alt="GolfN: the golf app that rewards your game. 3D GPS, scoring and stats, and points you spend on gear. iOS and Android."></a>
+  <a href="https://tamafit.app"><img src="assets/tamafit.svg" width="410" alt="Tamafit: a 3D avatar that trains with you and levels up muscle by muscle, from Rookie to Champion. iOS and Android."></a>
 </p>
 
-**Présidentielle 2027** is public: [visit the site](https://election-2027.web.app) or [read the code](https://github.com/wawkadura/presidentielle-2027). The others are private. Edub Dev is built on the open-source [Cloud CLI](https://github.com/siteboon/claudecodeui).
+## Where I've worked
 
-## What I build with
+<p align="center">
+  <img src="assets/the-spider.svg" width="410" alt="The Spider, San Francisco. Full-stack engineer. Built HexMAP features to plan fibre networks across the United States.">
+  <img src="assets/visiperf.svg" width="410" alt="Visiperf, Belfort, 2020 to 2023. Full-stack developer. Built the products service, a new invoicing service and the gateways.">
+  <img src="assets/g-scop.svg" width="410" alt="G-SCOP lab, Grenoble, summer 2020. AI developer. Trained reinforcement learning models for industry, in TensorFlow.">
+  <img src="assets/utbm.svg" width="410" alt="UTBM, Belfort, 2020 to 2023. Engineering degree, a master's in computer science. Before that, a two-year degree at IUT2 in Grenoble.">
+</p>
 
-**Agents:** Claude Code, Codex, MCP servers, skills, hooks, persistent memory, voice with ElevenLabs<br>
-**Apps:** TypeScript, React, Next.js, React Native, Kotlin for Android and Wear OS, Go, Python<br>
-**Underneath:** PostgreSQL, Drizzle, Turborepo, Docker, nginx, Cloudflare Workers, Firebase
+> "He loves solving problems with code and clean modern design. I highly recommend working with El Walid."<br>
+> Sol Solomon, founder and CEO, The Spider
 
-## Say hello
+## What I work with
 
-[Portfolio](https://elwalidkadura.com) · [LinkedIn](https://www.linkedin.com/in/elwalid-kadura/) · [Email](mailto:elwalid.kadura@gmail.com) · [Instagram](https://www.instagram.com/elwalidkadura/) · [AI art at edub.designer](https://www.instagram.com/edub.designer/)
+**Agents:** Claude Code, Codex, MCP servers, skills, hooks, persistent memory<br>
+**Product:** TypeScript, React, React Native, Next.js, NestJS, Go, Python<br>
+**Data and infrastructure:** PostgreSQL, MySQL, gRPC, microservices, Docker, GitHub Actions
 
-<sub>Every picture here is an SVG drawn by [one Python script](studio/build.py). It is daytime in light mode and night in dark mode.</sub>
+## Let's talk
+
+[LinkedIn](https://www.linkedin.com/in/elwalid-kadura/) · [Portfolio](https://elwalidkadura.com) · [Email](mailto:elwalid.kadura@gmail.com)
+
+Every picture here is an SVG drawn by [one Python script](studio/build.py). It is daytime in light mode and night in dark mode.

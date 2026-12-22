@@ -9,7 +9,7 @@ import uharfbuzz as hb
 HERE = pathlib.Path(__file__).parent
 OUT = HERE.parent / "assets"
 FONTS = {w: hb.Font(hb.Face((HERE / f"familjen-{w}.ttf").read_bytes())) for w in (500, 700)}
-INK, CREAM, BRICK, MUSTARD, TEAL, PINK, PALE = "#1b2430", "#fff4e0", "#d2492f", "#f2b33d", "#2b8c88", "#f3a9a0", "#bfe0d8"
+INK, WHITE, RED, GREEN, SUIT = "#0f1b2a", "#f6f9fc", "#d8432f", "#2f9e6a", "#22354d"
 
 
 def t(x, y, s, size=20, fill=INK, w=500, anchor="start"):
@@ -69,234 +69,279 @@ def svg(name, w, h, body, title, desc, css=""):
         f'<title id="a">{title}</title><desc id="b">{desc}</desc><style>{BASE_CSS}{css}{STILL}</style>{body}</svg>\n')
 
 
-def robot(x, y, col, hat="", delay=0.0, look=0, typing=True):
-    """A robot seen from the front; (x, y) is the middle of its waist."""
-    shade = "#1b243026"
-    b = r(-21, -36, 42, 40, col, 10) + p("M8 -36h3a10 10 0 0 1 10 10v20a10 10 0 0 1 -10 10h-3z", shade)
-    b += r(-6, -42, 12, 8, "#56616d")
-    head = r(-25, -80, 50, 40, col, 13) + p("M12 -80a13 13 0 0 1 13 13v14a13 13 0 0 1 -13 13z", shade)
-    head += r(-18, -71, 36, 21, INK, 9)
-    head += g(c(-8 + look, -60.5, 4, CREAM) + c(8 + look, -60.5, 4, CREAM), cls="blink", style=f"animation-delay:{delay}s")
-    if hat == "headset":
-        head += p("M-27 -60C-29 -96 29 -96 27 -60", stroke=INK, sw=5) + r(-32, -68, 9, 18, INK, 4) + r(23, -68, 9, 18, INK, 4) + p("M-27 -52C-26 -42 -16 -40 -10 -42", stroke=INK, sw=3)
-    elif hat == "visor":
-        head += p("M-27 -74C-22 -92 22 -92 27 -74L38 -70H-27Z", BRICK)
-    elif hat == "lens":
-        head += p("M0 -80V-92", stroke="#56616d", sw=4) + c(0, -95, 5, BRICK)
-    else:
-        head += p(f"M0 -80V-90", stroke="#56616d", sw=3) + c(0, -92, 4, MUSTARD)
+def robot(x, y, col, delay=0.0, look=0, typing=False, extra="", s=.92):
+    """An agent in a suit, seen from the front; (x, y) is the middle of its waist."""
+    b = p("M-25 0V-22C-25 -34 -17 -38 -8 -39H8C17 -38 25 -34 25 -22V0Z", SUIT) + p("M-9 -39L0 -14L9 -39Z", WHITE)
+    b += p("M-3 -36H3L2 -31L4 -17L0 -11L-4 -17L-2 -31Z", col) + p("M9 -39L0 -14L14 -25Z M-9 -39L0 -14L-14 -25Z", "#34506f")
+    b += r(-5, -45, 10, 8, "#8296ab")
+    head = r(-25, -82, 50, 39, "#e9eff5", 13) + p("M12 -82a13 13 0 0 1 13 13v13a13 13 0 0 1 -13 13z", "#0f1b2a1f")
+    head += r(-19, -73, 38, 21, INK, 9) + r(-29, -69, 5, 14, col, 2) + r(24, -69, 5, 14, col, 2)
+    head += g(c(-8 + look, -62.5, 3.8, "#9be7ff") + c(8 + look, -62.5, 3.8, "#9be7ff"), cls="blink", style=f"animation-delay:{delay}s")
     arms = ""
     if typing:
         for sgn, dl in ((-1, 0), (1, .25)):
-            arms += g(p(f"M{sgn*21} -26C{sgn*36} -20 {sgn*32} -4 {sgn*16} -3", stroke=col, sw=9), cls="type", style=f"animation-delay:{-delay-dl}s")
-    return g(b + g(head, cls="bob", style=f"animation-delay:{-delay}s") + arms, f"translate({x} {y})")
+            arms += g(p(f"M{sgn*22} -24C{sgn*35} -18 {sgn*31} -4 {sgn*17} -3", stroke=SUIT, sw=10), cls="type", style=f"animation-delay:{-delay-dl}s")
+    return g(b + g(head, cls="bob", style=f"animation-delay:{-delay}s") + arms + extra, f"translate({x} {y}) scale({s})")
 
 
 # ---------- hero ----------
-CODERS = [562, 681, 800, 919, 1038]
-COLS = [TEAL, MUSTARD, "#e8765c", "#6f9fb8", "#8fb573"]
+CODERS = [558, 684, 810, 936, 1062]
+COLS = ["#2f8fd0", "#e2982b", "#d8573f", "#7a6bd0", "#2f9e8a"]
+APPS = {"golfn": (118, 520), "tamafit": (330, 610)}
 
 
-def journey(i, desk, bounced, T=27.0):
+def journey(i, desk, bounced, app, T=30.0):
     """Keyframes for one ticket's trip through the building."""
-    legs = [[(764, 140), (764, 262), (980, 262), (980, 402), (desk, 402), (desk, 446)]]
-    down = [(desk, 446), (desk, 560), (668, 560), (668, 612)]
-    legs.append(down)
+    down = [(desk, 520), (desk, 612), (594, 612), (594, 648)]
+    legs = [[(738, 262), (738, 338), (966, 338), (966, 466), (desk, 466), (desk, 520)], down]
     if bounced:
         legs += [down[::-1], down]
-    legs.append([(668, 612), (668, 640), (412, 640)])
-    pts, now = [(0, legs[0][0])], .8
-    marks, speed = [], 235
-    pts.append((now, legs[0][0]))
+    legs.append([(594, 648), (594, 690), (900, 690), (900, 662)])
+    legs.append([(900, 662), (900, 722), (440, 722)])
+    speed, now = 270, .8
+    pts, marks = [(0, legs[0][0]), (.8, legs[0][0])], []
     for leg in legs:
         for a, b in zip(leg, leg[1:]):
             now += math.dist(a, b) / speed
             pts.append((now, b))
         marks.append(now)
-        now += 2.0
+        now += 1.7 if leg is not legs[-1] else 0
         pts.append((now, leg[-1]))
-    fly = now
-    pts += [(fly + .9, (430, 470)), (fly + 2.6, (-60, 330))]
-    assert pts[-1][0] < T, (i, pts[-1])
+    end = now + 1.5
+    pts.append((end, APPS[app]))
+    assert end + .4 < T, (i, end)
     pc = lambda s: f"{100 * s / T:.2f}%"
-    css = f"@keyframes m{i}{{" + "".join(f"{pc(s)}{{transform:translate({x}px,{y}px)}}" for s, (x, y) in pts) + f"100%{{transform:translate(-60px,330px)}}}}"
-    css += f"@keyframes o{i}{{0%{{opacity:0}}{pc(.5)}{{opacity:1}}{pc(fly+2.3)}{{opacity:1}}{pc(fly+2.6)},100%{{opacity:0}}}}"
+    ex, ey = APPS[app]
+    css = f"@keyframes m{i}{{" + "".join(f"{pc(s)}{{transform:translate({x}px,{y}px)}}" for s, (x, y) in pts) + f"100%{{transform:translate({ex}px,{ey}px)}}}}"
+    css += f"@keyframes o{i}{{0%{{opacity:0}}{pc(.5)}{{opacity:1}}{pc(end-.2)}{{opacity:1}}{pc(end+.2)},100%{{opacity:0}}}}"
     if bounced:
-        css += f"@keyframes b{i}{{0%,{pc(marks[1]+1)}{{opacity:0}}{pc(marks[1]+1.1)},{pc(marks[2]+1.4)}{{opacity:1}}{pc(marks[2]+1.5)},100%{{opacity:0}}}}"
-    css += f"@keyframes s{i}{{0%,{pc(fly-1)}{{opacity:0}}{pc(fly-.9)},100%{{opacity:1}}}}"
-    delay = -i * T / 3
-    A = lambda n, e="linear": f"animation:{n}{i} {T}s {delay}s infinite {e}"
-    card = r(-19, -13, 38, 26, "#fffdf7", 4, f'stroke="{INK}" stroke-width="2"') + r(-19, -13, 9, 26, COLS[CODERS.index(desk)], 3) + p("M-4 -4H12M-4 4H7", stroke="#8a94a0", sw=3)
+        css += f"@keyframes b{i}{{0%,{pc(marks[1]+.9)}{{opacity:0}}{pc(marks[1]+1)},{pc(marks[2]+1.1)}{{opacity:1}}{pc(marks[2]+1.2)},100%{{opacity:0}}}}"
+    ok = marks[-2] + .9
+    css += f"@keyframes s{i}{{0%,{pc(ok)}{{opacity:0}}{pc(ok+.1)},100%{{opacity:1}}}}"
+    A = lambda n: f"animation:{n}{i} {T}s {-i * T / 4}s infinite linear"
+    face = lambda col, mark: r(-18, -12, 36, 24, col, 4, f'stroke="{INK}" stroke-width="2"') + p(mark, stroke=WHITE, sw=4)
+    k = r(-18, -12, 36, 24, "#fff", 4, f'stroke="{INK}" stroke-width="2"') + r(-18, -12, 9, 24, COLS[CODERS.index(desk)], 3) + p("M-3 -4H12M-3 4H7", stroke="#8a9bad", sw=3)
     if bounced:
-        card += g(r(-19, -13, 38, 26, BRICK, 4, f'stroke="{INK}" stroke-width="2"') + p("M-6 -6L6 6M6 -6L-6 6", stroke=CREAM, sw=4), style=A("b") + ";opacity:0")
-    card += g(r(-19, -13, 38, 26, "#3f9c6d", 4, f'stroke="{INK}" stroke-width="2"') + p("M-7 0L-2 5L8 -6", stroke=CREAM, sw=4), style=A("s") + ";opacity:0")
-    return g(g(card, style=A("o")), cls="ticket", style=A("m")), css
+        k += g(face(RED, "M-6 -6L6 6M6 -6L-6 6"), style=A("b") + ";opacity:0")
+    k += g(face(GREEN, "M-7 0L-2 5L8 -6"), style=A("s") + ";opacity:0")
+    return g(g(k, style=A("o")), cls="ticket", style=A("m")), css
 
 
-def person():
-    """Walid in a deckchair, phone in hand. Origin: seat of the chair."""
-    skin, dark = "#d9a077", "#a86f4b"
-    o = p("M-88 48L22 -20M-40 48L-84 -58M36 48L-28 6", stroke="#8a4b2a", sw=8)
-    o += p("M-88 -66C-60 -20 -40 0 0 0L44 -12L48 0C20 16 -36 22 -60 0C-78 -18 -92 -44 -98 -62Z", MUSTARD)
-    o += p("M4 -10C40 -30 60 -20 74 8L92 44", stroke="#34506e", sw=20) + p("M84 48H112", stroke=CREAM, sw=13)
-    o += p("M-70 -62C-46 -84 -22 -70 -12 -42L8 -16C4 4 -26 8 -42 -4Z", INK)
-    o += p("M-52 -80L-46 -62", stroke=dark, sw=16)
-    o += p("M-76 -116C-78 -88 -62 -76 -48 -76C-32 -76 -24 -90 -26 -114Z", skin)
-    o += p("M-46 -76C-32 -76 -26 -84 -26 -96L-34 -88L-44 -88Z", INK)
-    o += p("M-42 -95H-28", stroke=INK, sw=4)
-    o += p("M-79 -108C-82 -140 -28 -146 -24 -112Z", BRICK) + p("M-77 -112L-94 -104", stroke=BRICK, sw=9)
-    o += p("M-78 -102V-86M-71 -100V-82", stroke=INK, sw=6)
-    o += c(-46, -105, 8, "#ffffff66", f'stroke="{INK}" stroke-width="3"') + c(-29, -105, 6.5, "#ffffff66", f'stroke="{INK}" stroke-width="3"')
-    o += p("M-46 -48C-34 -22 -10 -26 14 -46", stroke=INK, sw=14) + c(18, -50, 8, skin)
-    o += g(r(14, -78, 20, 36, INK, 4) + r(17, -74, 14, 28, PALE, 2), "rotate(14 24 -60)")
+def walid():
+    """Walid in a suit, hands on the console. Origin: middle of the desk edge."""
+    skin, shade, hair, suit, lapel = "#d6a07a", "#b9805b", "#1a1614", "#121d2c", "#22354d"
+    o = p("M-60 4L-66 -56C-66 -78 -46 -86 -20 -93H20C46 -86 66 -78 66 -56L60 4Z", suit)
+    o += p("M-17 -96L0 -34L17 -96Z", WHITE) + p("M-6 -86H6L3.5 -77L8 -44L0 -32L-8 -44L-3.5 -77Z", RED)
+    o += p("M-19 -95L-34 -74L-24 -66L-29 -58L0 -20V-34Z M19 -95L34 -74L24 -66L29 -58L0 -20V-34Z", lapel)
+    o += p("M34 -52L46 -55L47 -47L36 -45Z", WHITE)
+    o += p("M-13 -116V-95L0 -80L13 -95V-116Z", shade) + p("M-18 -98L-13 -101L0 -80L-10 -74ZM18 -98L13 -101L0 -80L10 -74Z", WHITE)
+    # head
+    o += c(-27, -137, 6, shade) + c(27, -137, 6, shade)
+    o += p("M-26 -150C-26 -172 26 -172 26 -150V-132C26 -112 13 -102 0 -102C-13 -102 -26 -112 -26 -132Z", skin)
+    o += p("M-27 -138C-32 -166 -22 -180 2 -180C26 -180 32 -164 27 -138L24 -150C22 -158 18 -161 10 -161C0 -160 -12 -163 -18 -158C-22 -155 -24 -150 -24 -146Z", hair)
+    o += p("M-26 -139V-131C-26 -111 -13 -100 0 -100C13 -100 26 -111 26 -131V-139C24 -130 21 -124 15 -123C8 -127 -8 -127 -15 -123C-21 -124 -24 -130 -26 -139Z", hair)
+    o += p("M-9 -119C-4 -116 4 -116 9 -119C7 -112 -7 -112 -9 -119Z", "#c98370")
+    o += p("M0 -140L-3 -130H3", stroke=shade, sw=2.4)
+    o += p("M-19 -150H-7M7 -150H19", stroke=hair, sw=3.6)
+    o += g(c(-12, -141, 2.6, INK) + c(12, -141, 2.6, INK), cls="blink")
+    o += c(-12, -141, 9, "#ffffff2e", f'stroke="{INK}" stroke-width="2.4"') + c(12, -141, 9, "#ffffff2e", f'stroke="{INK}" stroke-width="2.4"') + p("M-3 -142C-1 -144 1 -144 3 -142M-21 -142L-26 -144M21 -142L26 -144", stroke=INK, sw=2.4)
+    # arms
+    for k in (-1, 1):
+        o += p(f"M{k*57} -58C{k*76} -30 {k*74} -8 {k*46} -5", stroke=suit, sw=23) + p(f"M{k*47} -8V-1", stroke=WHITE, sw=15) + p(f"M{k*36} -4H{k*24}", stroke=skin, sw=13)
     return o
 
 
-def tree(x, y, s, leaf, dark):
-    return g(p("M-7 0L-4 -90H5L9 0Z", "#7a4528") + c(0, -120, 52, leaf) + c(-36, -88, 34, leaf) + c(38, -90, 36, leaf) + p("M52 -120A52 52 0 0 1 8 -69A36 36 0 0 0 74 -90A36 36 0 0 0 52 -122Z", dark), f"translate({x} {y}) scale({s})")
+def screen(x, y, w, h, inner=""):
+    return r(x, y, w, h, INK, 6) + r(x + 4, y + 4, w - 8, h - 8, "#17324a", 3) + inner
+
+
+def skyline(col, win, items, seed):
+    o = ""
+    for n, (x, top, w) in enumerate(items):
+        o += r(x, top, w, 900 - top, col)
+        for j, wy in enumerate(range(top + 16, 850, 22)):
+            for k, wx in enumerate(range(x + 10, x + w - 12, 18)):
+                if (n * 7 + j * 5 + k * 3 + seed) % 4 == 0:
+                    o += r(wx, wy, 9, 11, win)
+    return o
 
 
 def hero(night):
     if night:
-        sky, low, h1, h2, ground, path, txt, sub, leaf, leafd = "#0f3440", "#2c6f70", "#1f5a5e", "#17474d", "#123a3c", "#1d5150", CREAM, "#bfe0d8", "#236458", "#18493f"
+        sky, low, far, near, win1, win2, ground, txt, sub = "#0a1524", "#2f5478", "#1c3654", "#13263c", "#3f668c", "#f3cf7a", "#0b1625", WHITE, "#b9cfe4"
     else:
-        sky, low, h1, h2, ground, path, txt, sub, leaf, leafd = "#a9dcd8", "#fbe9c6", "#93c9b8", "#6fb49f", "#4f9a80", "#7dbb9f", INK, "#2f4a55", "#3f9271", "#2f7459"
-    o = f'<defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="{sky}"/><stop offset="1" stop-color="{low}"/></linearGradient><clipPath id="f"><rect width="1200" height="780" rx="18"/></clipPath></defs><g clip-path="url(#f)">' + r(0, 0, 1200, 780, "url(#s)")
+        sky, low, far, near, win1, win2, ground, txt, sub = "#8dbbe0", "#eef4f8", "#b4cde1", "#7d9dba", "#cfe0ed", "#d9e8f3", "#4f6b85", INK, "#294059"
+    o = f'<defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="{sky}"/><stop offset="1" stop-color="{low}"/></linearGradient><linearGradient id="w" x2="0" y2="1"><stop stop-color="#4d7398"/><stop offset="1" stop-color="#a9c6de"/></linearGradient><linearGradient id="q" x2="1"><stop stop-color="#45617d"/><stop offset="1" stop-color="#2c435b"/></linearGradient><clipPath id="f"><rect width="1200" height="900" rx="18"/></clipPath></defs><g clip-path="url(#f)">' + r(0, 0, 1200, 900, "url(#s)")
     if night:
-        for i in range(46):
-            if (i * 263) % 1190 < 420 and (i * 97) % 400 < 270:
-                continue
-            o += c((i * 263) % 1190 + 5, (i * 97) % 400 + 12, 1 + i % 3 * .6, CREAM, f'class="led" style="animation-duration:{3+i%5}s;animation-delay:-{i%7}s" opacity=".8"')
-        o += c(560, 112, 44, "#fbe9c6") + c(578, 100, 38, sky)
-    else:
-        o += c(560, 112, 46, "#f6b73c")
-        for cx, cy, s in ((1080, 96, 1), (420, 330, .8)):
-            o += g(g(p("M-60 14C-60 -8 -34 -12 -28 -8C-20 -34 20 -34 26 -10C52 -16 62 4 58 14Z", "#ffffffcc"), cls="bob"), f"translate({cx} {cy}) scale({s})")
-    o += p("M0 560C140 470 300 500 420 560S800 480 1200 540V780H0Z", h1) + p("M0 630C200 560 340 600 520 640S960 600 1200 620V780H0Z", h2) + r(0, 706, 1200, 74, ground)
-    o += tree(92, 712, 1.35, leaf, leafd) + tree(1176, 712, .9, leaf, leafd)
-    o += t(56, 102, "El Walid", 76, txt, 700) + t(56, 176, "Kadura", 76, txt, 700)
-    for i, s in enumerate(("I run a software studio", "where the staff are agents.")):
-        o += t(58, 226 + i * 34, s, 28, sub, 500)
+        for i in range(34):
+            x, y = (i * 263) % 1190 + 5, (i * 67) % 330 + 10
+            if not (x < 440 and y < 260):
+                o += c(x, y, 1 + i % 3 * .5, WHITE, f'class="led" style="animation-duration:{3+i%5}s;animation-delay:-{i%7}s" opacity=".7"')
+    o += skyline(far, win1, ((-10, 470, 90), (92, 400, 70), (176, 440, 84), (270, 360, 74), (352, 420, 92), (1120, 380, 90)), 1)
+    o += skyline(near, win2, ((24, 600, 188), (232, 690, 200), (1160, 560, 60)), 2)
+    o += r(0, 850, 1200, 50, ground)
+    o += t(52, 104, "El Walid", 78, txt, 700) + t(52, 180, "Kadura", 78, txt, 700)
+    for i, s in enumerate(("I run engineering like a company.", "The staff are AI agents.")):
+        o += t(54, 230 + i * 33, s, 26, sub, 500)
 
-    # building
-    wall, wall2, slab = BRICK, "#a93522", "#7f2718"
-    o += p("M484 706L484 214H648V74H1012V214H1152V706Z", wall) + p("M1128 214H1152V706H1128Z", wall2) + p("M990 74H1012V214H990Z", wall2)
-    o += r(636, 64, 388, 16, slab, 3) + r(474, 206, 176, 16, slab, 3) + r(1010, 206, 152, 16, slab, 3)
-    o += p("M940 64V20M924 34H956M930 24H950", stroke=slab, sw=5) + c(940, 18, 5, MUSTARD, 'class="led"')
-    # rooms
-    o += r(664, 92, 332, 112, PINK) + r(500, 230, 312, 128, "#f8dca0") + r(824, 230, 312, 128, PALE)
-    o += r(500, 374, 636, 144, CREAM) + r(500, 534, 404, 172, "#cfe3ea") + r(916, 534, 220, 172, "#f2c08d")
-    for x, y, w in ((664, 196, 332), (500, 350, 312), (824, 350, 312), (500, 510, 636), (500, 698, 404), (916, 698, 220)):
-        o += r(x, y, w, 8, "#1b243030")
-    # V, top floor
-    o += r(690, 112, 40, 52, "#ffffff55", 3) + p("M710 112V164M690 138H730", stroke="#ffffffaa", sw=3)
-    for i in range(3):
-        o += c(834, 128, 24 + i * 3, "none", f'stroke="{BRICK}" stroke-width="3" class="ring" style="animation-delay:-{i*.8}s"')
-    o += robot(834, 186, CREAM, "headset", .3, typing=False) + r(792, 172, 90, 8, "#8a4b2a", 2) + r(798, 180, 7, 18, "#8a4b2a") + r(870, 180, 7, 18, "#8a4b2a")
-    o += t(984, 118, "V", 24, INK, 700, "end") + t(984, 138, "takes the brief", 15, INK, 500, "end")
-    # PM
-    o += r(514, 262, 132, 84, "#fffdf7", 4) + p("M558 268V340M602 268V340", stroke="#d8d2c2", sw=2)
-    for i, (x, y, k) in enumerate(((520, 272, 0), (520, 290, 1), (520, 308, 2), (564, 272, 3), (564, 290, 4), (608, 272, 0), (608, 290, 3), (608, 308, 1))):
-        o += r(x, y, 32, 13, COLS[k], 2)
-    o += robot(702, 352, "#6f9fb8", "visor", 1.1, -3, typing=False) + p("M684 324C670 322 660 314 652 306", stroke="#6f9fb8", sw=9)
-    o += t(514, 252, "The PM", 18, INK, 700) + t(580, 252, "writes tickets", 15)
-    # tubes
-    tube = lambda d: p(d, stroke="#5d7f8a", sw=36) + p(d, stroke="#eef6f4", sw=31)
-    routes = "M764 140V262H980V300M980 340V402M562 402H1038" + "".join(f"M{x} 402V440" for x in CODERS)
-    routes2 = "".join(f"M{x} 500V560" for x in CODERS) + "M1038 560H562M668 560V600"
-    o += f'<g opacity=".72">{tube(routes)}{tube(routes2)}{tube("M640 640H452")}</g>'
-    tickets, css = zip(*(journey(i, CODERS[d], b) for i, (d, b) in enumerate(((1, False), (3, True), (4, False)))))
-    o += "".join(tickets)
-    # server
-    o += r(910, 290, 208, 58, INK, 6)
+    # billboards: where approved work ships
+    for (x, y, w, h, bg, name), art in (((24, 450, 188, 140, "#101512", "GolfN"), "g"), ((232, 540, 196, 140, "#6d3fe0", "Tamafit"), "t")):
+        o += r(x + 30, y + h, 8, 14, INK) + r(x + w - 38, y + h, 8, 14, INK) + r(x, y, w, h, INK, 6) + r(x + 5, y + 5, w - 10, h - 10, bg, 3)
+        o += t(x + 18, y + 40, name, 28, WHITE, 700)
+        if art == "g":
+            o += p(f"M{x+5} {y+112}C{x+60} {y+86} {x+130} {y+98} {x+w-5} {y+84}V{y+h-5}H{x+5}Z", "#2f9e6a") + p(f"M{x+142} {y+106}V{y+48}", stroke=WHITE, sw=4) + p(f"M{x+142} {y+48}L{x+172} {y+59}L{x+142} {y+70}Z", RED) + c(x + 96, y + 112, 7, WHITE)
+        else:
+            o += p(f"M{x+62} {y+94}H{x+136}", stroke=WHITE, sw=9)
+            for q, hh in ((52, 46), (38, 30), (144, 46), (158, 30)):
+                o += r(x + q - 6, y + 94 - hh / 2, 12, hh, WHITE, 4)
+
+    # tower
+    o += p("M470 850V70H1150V850Z", "url(#q)") + r(458, 58, 704, 16, "#1c2e42", 3) + r(560, 36, 500, 22, "#2c435b", 3)
+    o += p("M1090 36V-4", stroke="#1c2e42", sw=5) + c(1090, 8, 5, RED, 'class="led"')
+    rooms = ((490, 92, 632, 200, "url(#w)"), (490, 308, 304, 128, "#d5e1ec"), (806, 308, 316, 128, "#bccfdf"), (490, 452, 632, 134, "#e8eff5"),
+             (490, 598, 304, 112, "#d5e1ec"), (806, 598, 316, 112, "#c9d9e6"), (490, 738, 632, 104, "#152a40"))
+    for x, y, w, h, f in rooms:
+        o += r(x, y, w, h, f) + r(x, y + h - 6, w, 6, "#0f1b2a30")
+    # control room
+    for x, h in ((640, 60), (676, 92), (716, 70), (890, 84), (926, 54), (958, 76)):
+        o += r(x, 262 - h, 30, h + 30, "#ffffff30")
+    o += p("M620 92V292M1000 92V292", stroke="#ffffff55", sw=4)
+    o += screen(502, 122, 126, 76) + screen(502, 206, 126, 56) + screen(984, 122, 126, 76) + screen(984, 206, 126, 56)
+    for i, w in enumerate((84, 58, 96)):
+        o += r(514, 136 + i * 18, 102, 8, "#2b4a66", 4) + r(514, 136 + i * 18, w, 8, COLS[i], 4)
     for i in range(5):
-        o += r(922 + i * 38, 298, 32, 42, "#33404e", 3) + r(927 + i * 38, 304, 22, 4, "#5c6b7a", 2) + r(927 + i * 38, 312, 22, 4, "#5c6b7a", 2)
-        o += c(931 + i * 38, 330, 4, COLS[i], f'class="led" style="animation-delay:-{i*.37}s"')
-    o += t(1126, 252, "Dispatch", 18, INK, 700, "end") + t(836, 346, "5 at once", 15)
+        o += c(522 + i * 21, 234, 7, GREEN if i != 3 else "#e2982b", f'class="led" style="animation-delay:-{i*.3}s;animation-duration:{2+i*.4}s"')
+    o += p("M996 182L1016 168L1034 174L1056 150L1076 158L1098 136", stroke="#9be7ff", sw=4)
+    for i, h in enumerate((14, 24, 18, 32, 26)):
+        o += r(998 + i * 21, 252 - h, 13, h, "#4fb3e8", 2)
+    # tubes
+    tube = lambda d: p(d, stroke="#5b7891", sw=32) + p(d, stroke="#f3f8fc", sw=27)
+    r1 = "M738 262V338H966V466M558 466H1062" + "".join(f"M{x} 466V500" for x in CODERS)
+    r2 = "".join(f"M{x} 570V612" for x in CODERS) + "M1062 612H558M594 612V646"
+    o += f'<g opacity=".8">{tube(r1)}{tube(r2)}{tube("M594 690H900V662M900 690V722H452")}</g>'
+    tickets, css = zip(*(journey(i, CODERS[d], b, a) for i, (d, b, a) in enumerate(((1, False, "golfn"), (3, True, "tamafit"), (0, False, "tamafit"), (4, False, "golfn")))))
+    o += "".join(tickets)
+    # Walid and his console
+    o += g(walid(), "translate(810 268)")
+    o += p("M664 268H956L980 292H640Z", "#1c2e42") + r(656, 262, 308, 9, "#0f1b2a", 3)
+    for i in range(9):
+        o += r(700 + i * 25, 276, 15, 7, [COLS[0], "#4a6580", GREEN][i % 3], 2, f'class="led" style="animation-delay:-{i*.41}s;animation-duration:{2+i%3}s"')
+    o += t(502, 113, "Control room", 17, WHITE, 700)
+    # PM
+    o += r(502, 336, 130, 88, "#fff", 4) + p("M545 342V418M589 342V418", stroke="#d3dde6", sw=2)
+    for x, y, k in ((507, 344, 0), (507, 362, 1), (507, 380, 2), (551, 344, 3), (551, 362, 4), (595, 344, 0), (595, 362, 3), (595, 380, 1)):
+        o += r(x, y, 32, 13, COLS[k], 2)
+    o += robot(682, 432, COLS[0], 1.1, -3, extra=p("M-22 -26C-38 -28 -44 -36 -50 -44", stroke=SUIT, sw=10))
+    o += t(502, 328, "Project manager", 17, INK, 700)
+    # dispatch
+    o += r(908, 366, 204, 64, INK, 6)
+    for i in range(5):
+        o += r(915 + i * 39, 374, 34, 48, "#22354d", 3) + r(920 + i * 39, 381, 24, 5, "#4a6580", 2) + r(920 + i * 39, 391, 24, 5, "#4a6580", 2) + c(925 + i * 39, 410, 5, COLS[i], f'class="led" style="animation-delay:-{i*.37}s"')
+    o += robot(832, 432, COLS[1], .4, 4, s=.84) + robot(881, 432, COLS[2], 1.9, 4, s=.84)
+    o += t(1112, 328, "Dispatchers", 17, INK, 700, "end") + t(1112, 350, "five tickets at once", 15, INK, 500, "end")
     # coders
     for i, x in enumerate(CODERS):
-        o += robot(x, 502, COLS[i], "", i * .7) + r(x - 48, 494, 96, 8, "#8a4b2a", 2) + r(x - 42, 502, 6, 10, "#8a4b2a") + r(x + 36, 502, 6, 10, "#8a4b2a")
-        o += r(x - 21, 468, 42, 26, INK, 4) + c(x, 481, 4, COLS[i], f'class="led" style="animation-delay:-{i*.5}s"')
-    o += t(1128, 396, "Coders", 18, INK, 700, "end")
-    # tester
-    o += robot(780, 690, "#8fb573", "lens", 2.2, -4, typing=False) + p("M760 664C742 662 734 652 722 640", stroke="#8fb573", sw=9)
-    o += r(620, 626, 98, 72, "#56616d", 6) + r(700, 626, 18, 72, "#1b243033", 6) + r(634, 658, 62, 28, INK, 4) + p("M642 672H652L657 664L664 680L669 672H688", stroke="#8fdc9d", sw=3)
-    o += p("M724 622L714 634", stroke=INK, sw=6) + c(734, 610, 15, "#ffffff77", f'stroke="{INK}" stroke-width="5"')
-    o += t(892, 600, "The tester", 18, INK, 700, "end") + t(892, 620, "can say no", 15, INK, 500, "end")
+        o += robot(x, 572, COLS[i], i * .7, typing=True) + r(x - 46, 564, 92, 7, "#5b7891", 2) + r(x - 40, 571, 5, 11, "#5b7891") + r(x + 35, 571, 5, 11, "#5b7891")
+        o += r(x - 20, 540, 40, 24, INK, 3) + c(x, 552, 3.5, COLS[i], f'class="led" style="animation-delay:-{i*.5}s"')
+    o += t(1112, 470, "Coders", 17, INK, 700, "end")
+    # testers
+    o += r(550, 644, 88, 62, "#3b526a", 5) + r(562, 658, 64, 28, INK, 4) + p("M568 672H580L585 664L592 680L597 672H620", stroke="#7be0a8", sw=3)
+    lens = p("M-22 -26C-36 -24 -42 -32 -46 -40", stroke=SUIT, sw=10) + p("M-46 -40L-52 -52", stroke=INK, sw=6) + c(-57, -64, 13, "#ffffff77", f'stroke="{INK}" stroke-width="5"')
+    o += robot(706, 706, COLS[4], 2.2, -4, extra=lens) + robot(764, 706, COLS[1], .6, -4)
+    o += t(502, 640, "Testers", 17, INK, 700)
+    # reviewers
+    o += robot(1006, 706, COLS[3], 1.6, -4, extra=p("M-22 -26C-36 -22 -44 -22 -54 -26", stroke=SUIT, sw=10)) + robot(1078, 706, COLS[0], .3, -4)
+    o += r(858, 650, 88, 48, INK, 5) + r(862, 654, 80, 40, "#fff", 2) + r(882, 698, 40, 8, "#3b526a", 2)
+    for i, (w, col) in enumerate(((44, "#b7c4d0"), (60, "#e79a8d"), (54, "#7cc9a3"), (36, "#7cc9a3"))):
+        o += r(870, 660 + i * 8, w, 4, col, 2)
+    o += t(818, 644, "Reviewers", 17, INK, 700)
     # memory
-    for row, y in enumerate((612, 654)):
-        o += r(930, y + 34, 192, 6, "#8a4b2a")
-        x = 934
-        for i in range(12):
-            w, h = 9 + (i * 5 + row * 3) % 8, 22 + (i * 7 + row * 5) % 12
-            if x + w < 1120:
-                o += r(x, y + 34 - h, w, h, [TEAL, BRICK, CREAM, "#34506e", MUSTARD][(i + row * 2) % 5], 1.5)
-            x += w + 3
-    o += t(930, 596, "Memory", 18, INK, 700)
-    # garden
-    o += p("M430 706C360 720 250 716 150 780H560C520 750 500 730 500 706Z", path)
-    o += g(person(), "translate(330 672) scale(1.08)")
-    o += t(300, 756, "Me: I have the last word.", 20, txt, 700, "middle")
+    o += t(502, 764, "Memory", 17, WHITE, 700) + t(502, 784, "every agent", 15, "#b9cfe4") + t(502, 802, "reads and writes", 15, "#b9cfe4")
+    for n in range(8):
+        x = 634 + n * 60
+        o += r(x, 750, 52, 86, "#0d1c2d", 4)
+        for j in range(5):
+            o += r(x + 6, 757 + j * 15, 40, 10, "#24425f", 2) + r(x + 9, 760 + j * 15, 10 + (n * 5 + j * 7) % 20, 4, ["#4fb3e8", "#7be0a8", "#e2982b"][(n + j) % 3], 2, f'class="led" style="animation-delay:-{(n*3+j*5)%8*.3}s;animation-duration:{2+(n+j)%4}s"')
+    o += p("M1136 790V180", stroke="#9be7ff", sw=4, extra='class="feed" stroke-dasharray="2 14"') + p("M1122 790H1136M1122 660H1136M1122 520H1136M1122 390H1136M1122 180H1136", stroke="#9be7ff", sw=4)
+    o += p("M432 722H470", stroke="none")
     o += "</g>"
-    svg(f"studio-{'night' if night else 'day'}.svg", 1200, 780, o, "El Walid Kadura: a software studio where the staff are agents",
-        "Cutaway of a brick building. A ticket goes from V, the voice assistant, to the PM, to a dispatch server, to one of five coder robots, to a tester that can send it back, and out to Walid in a deckchair, who has the last word.", "".join(css))
+    svg(f"hq-{'night' if night else 'day'}.svg", 1200, 900, o, "El Walid Kadura: I run engineering like a company, and the staff are AI agents",
+        "Cutaway of an office tower. Walid, in a suit, runs the control room on the top floor. Tickets go to a project manager agent, a dispatcher, five coders, a tester that can send work back, and a reviewer, then ship to the GolfN and Tamafit apps. A memory floor feeds every agent.",
+        "".join(css) + ".feed{animation:feed 1s infinite linear}@keyframes feed{to{stroke-dashoffset:-16}}")
 
 
-# ---------- project cards ----------
-def card(name, bg, ink, title, lines, art, alt, css=""):
-    o = f'<defs><clipPath id="f"><rect width="640" height="420" rx="18"/></clipPath></defs><g clip-path="url(#f)">{r(0,0,640,420,bg)}{art}'
-    o += t(32, 66, title, 42, ink, 700)
-    for i, s in enumerate(lines):
-        o += t(33, 104 + i * 29, s, 23, ink)
-    svg(name, 640, 420, o + "</g>", title, alt, css)
+# ---------- cards ----------
+def card(name, bg, art, title, when, lines, fg=WHITE, soft="#c6d4e2", css=""):
+    o = f'<defs><clipPath id="k"><rect width="640" height="440" rx="20"/></clipPath></defs><g clip-path="url(#k)">' + r(0, 0, 640, 440, bg) + art
+    o += t(32, 338, title, 40, fg, 700) + t(608, 338, when, 23, soft, 500, "end")
+    for i, line in enumerate(lines):
+        o += t(32, 376 + i * 31, line, 24, soft)
+    svg(name, 640, 440, o + "</g>", title, " ".join(lines), css)
 
 
 def cards():
-    a = c(520, 250, 190, "#e8765c")
-    for i in range(3):
-        a += c(520, 236, 74, "none", f'stroke="{CREAM}" stroke-width="5" class="ring" style="animation-delay:-{i*.8}s"')
-    a += g(r(-82, -165, 164, 330, INK, 24) + r(-72, -153, 144, 306, "#fbe3cf", 16) + g(robot(0, 18, CREAM, "headset", 0, typing=False), "scale(1.15)") + t(0, 62, "V is calling", 22, INK, 700, "middle")
-           + c(-34, 110, 22, BRICK) + p("M-43 101L-25 119M-25 101L-43 119", stroke=CREAM, sw=5) + c(34, 110, 22, "#3f9c6d") + p("M25 110L32 117L44 103", stroke=CREAM, sw=5), "translate(520 236) rotate(6)")
-    card("v.svg", BRICK, CREAM, "V", ["My voice assistant.", "I talk, it briefs the PM.", "When something needs", "me, it calls my phone."], a, "Phone showing an incoming call from the assistant V")
-
-    a = p("M0 300H640V420H0Z", "#e29d22")
-    for i, (n, k) in enumerate((("To do", 3), ("Coding", 2), ("Testing", 1), ("Me", 1))):
-        x = 34 + i * 146
-        a += r(x, 176, 134, 212, "#fff4e0", 8) + t(x + 12, 202, n, 19, INK, 700)
-        for j in range(k):
-            a += r(x + 10, 214 + j * 54, 114, 46, "#ffffff", 5, 'stroke="#1b243022" stroke-width="2"') + r(x + 10, 214 + j * 54, 8, 46, COLS[(i * 2 + j) % 5], 3) + p(f"M{x+28} {229+j*54}h74m-74 14h44", stroke="#a9b0b8", sw=5)
-    a += g(r(0, 0, 114, 46, "#fff", 5, f'stroke="{INK}" stroke-width="3"') + r(0, 0, 8, 46, BRICK, 3) + p("M18 15h74m-74 14h44", stroke="#a9b0b8", sw=5), style="animation:mv 7s infinite ease-in-out")
-    card("edub-dev.svg", MUSTARD, INK, "Edub Dev", ["The control room. One ticket, one agent", "session, then an automatic tester."], a, "Ticket board with columns To do, Coding, Testing and Me",
-         "@keyframes mv{0%,12%{transform:translate(190px,322px)}38%,50%{transform:translate(336px,268px)}76%,92%{transform:translate(482px,268px)}100%{transform:translate(482px,268px);opacity:0}}")
-
-    a = c(470, 420, 230, "#37a19c") + g(r(-112, -150, 224, 330, INK, 22) + r(-102, -140, 204, 330, "#fffdf7", 14), "translate(480 236)")
-    for i, (k, w) in enumerate(((0, 120), (0, 150), (-1, 130), (1, 160), (1, 110), (0, 90), (1, 140))):
-        y = 122 + i * 27
-        a += r(378, y, 204, 25, {0: "#fffdf7", -1: "#f8cfc5", 1: "#cfead3"}[k]) + p(f"M396 {y+13}h{w}", stroke={0: "#b7bec6", -1: BRICK, 1: "#3f9c6d"}[k], sw=6)
-    a += r(392, 322, 82, 34, "#f8cfc5", 17) + t(433, 345, "Redo", 18, BRICK, 700, "middle") + r(484, 322, 86, 34, "#3f9c6d", 17) + t(527, 345, "Merge", 18, CREAM, 700, "middle")
-    a += g(p("M0 0h118a10 10 0 0 1 10 10v26a10 10 0 0 1 -10 10h-86l-16 16v-16h-16a10 10 0 0 1 -10 -10v-26a10 10 0 0 1 10 -10z", MUSTARD) + t(59, 30, "Why this?", 20, INK, 700, "middle"), "translate(316 206)", "")
-    card("code-review.svg", TEAL, CREAM, "Code review", ["Agents push branches.", "I read the diff on my", "phone, comment a", "line, and the agent", "gets the message."], a, "Phone showing a code diff with Redo and Merge buttons")
-
-    a = r(270, 182, 420, 300, "#fffdf7", 12) + r(270, 182, 420, 34, "#f0d3cb", 12) + c(292, 199, 6, BRICK) + c(312, 199, 6, MUSTARD) + c(332, 199, 6, TEAL)
-    a += r(296, 240, 130, 150, PALE, 8) + c(361, 300, 34, TEAL) + p("M446 252h150M446 278h110", stroke="#c9ced4", sw=10) + r(446, 314, 120, 44, BRICK, 22) + r(438, 306, 136, 60, "none", 8, f'stroke="{INK}" stroke-width="3" stroke-dasharray="8 7"')
-    a += g(p("M0 0C-22 -22 -26 -34 -26 -44A26 26 0 0 1 26 -44C26 -34 22 -22 0 0Z", INK) + p("M-10 -44L-3 -37L11 -52", stroke=CREAM, sw=5), "translate(574 312)", "") + g(robot(140, 392, "#6f9fb8", "visor", .4, 4, typing=False) + p("M160 366C186 362 210 350 236 340", stroke="#6f9fb8", sw=10) + p("M232 342L262 326", stroke=INK, sw=7), "translate(28 0)")
-    card("edub-design.svg", PINK, INK, "Edub Design", ["Agents draw the screens. I pin a comment on", "a button, and one of them goes and fixes it."], a, "App screen with a comment pinned on a button and a robot holding a pencil")
-
-    a = p("M340 420V250L640 200V420Z", "#28405a") + r(380, 236, 210, 170, "#dfe9ef", 6) + r(556, 236, 34, 170, "#1b243022", 6) + r(364, 218, 242, 26, "#f7fbfd", 6) + r(436, 226, 98, 9, INK, 4)
-    a += g(p("M-38 -62H38V6H-38Z", CREAM) + p("M-38 -62L0 -26L38 -62", stroke="#c9b897", sw=4) + r(-38, 6, 76, 0, INK), "translate(485 222)", "")
-    a += r(436, 230, 98, 14, "#f7fbfd") + r(364, 230, 242, 16, "#f7fbfd", 4)
-    for i, h in enumerate((44, 70, 56, 92)):
-        a += r(412 + i * 32, 386 - h, 22, h, [BRICK, MUSTARD, TEAL, "#34506e"][i], 2)
-    card("election-2027.svg", "#34506e", CREAM, "Présidentielle 2027", ["Neutral facts on the French election,", "every one sourced and dated.", "61 documents, a website,", "open data, and an MCP", "server with 11 tools", "for any AI to query."], a, "Ballot box with a bar chart on its side")
-
-    a = p("M0 330C160 280 420 300 640 250V420H0Z", "#a6d2c7")
-    a += p("M462 150L474 90H546L558 150ZM462 330L474 396H546L558 330Z", "#34506e") + c(510, 240, 104, INK) + c(510, 240, 90, "#fffdf7")
-    for i, (w, on) in enumerate(((74, 1), (88, 1), (60, 0))):
-        y = 206 + i * 36
-        a += r(452, y - 11, 22, 22, "#3f9c6d" if on else "none", 6, 'stroke="#3f9c6d" stroke-width="3"') + (p(f"M457 {y}l5 5l8 -9", stroke=CREAM, sw=4) if on else "") + p(f"M486 {y}h{w*.75}", stroke="#a9b0b8", sw=7)
-    a += r(610, 226, 12, 28, "#56616d", 4)
-    card("daily-apps.svg", PALE, INK, "Daily apps", ["To-dos, notes, TV, travels", "and games in one monorepo,", "on the web and on my wrist.", "Same stack everywhere, so", "agents move fast in it."], a, "Smartwatch showing a to-do list")
+    # GolfN: a hole seen on a phone, the shot lands, points go up
+    a = p("M0 220C160 150 320 210 640 130V290H0Z", "#14532d") + p("M0 262C200 200 420 262 640 196V290H0Z", "#1f7a3f")
+    a += r(236, 26, 168, 290, "#050807", 24, 'stroke="#3a463f" stroke-width="3"') + f'<clipPath id="ph"><rect x="245" y="35" width="150" height="272" rx="16"/></clipPath>'
+    a += '<g clip-path="url(#ph)">' + r(245, 35, 150, 272, "#1b5e33") + p("M290 310C250 230 350 190 318 90", stroke="#4fb56a", sw=58) + p("M262 170a20 14 0 1 0 1 0z", "#e8d9a0") + p("M356 214a22 15 0 1 0 1 0z", "#58b7e0") + c(318, 98, 25, "#7fd694") + "</g>"
+    a += p("M300 262C250 190 270 130 318 100", stroke=WHITE, sw=3, extra='stroke-dasharray="3 9"') + p("M322 98V54", stroke=WHITE, sw=4) + p("M322 54L348 64L322 74Z", RED)
+    a += g(c(0, 0, 6, WHITE), cls="ball")
+    a += r(426, 78, 168, 66, WHITE, 14) + c(458, 111, 17, "#f2b33d") + t(458, 119, "N", 21, INK, 700, "middle") + t(486, 119, "+ points", 25, INK, 700)
+    a += r(46, 96, 168, 66, "#0b100dcc", 14) + t(130, 138, "142 yd", 30, WHITE, 700, "middle")
+    a += r(0, 286, 640, 160, "#101512")
+    card("golfn.svg", "#0c2a1a", a, "GolfN", "iOS, Android", ["The golf app that rewards your game: 3D GPS,", "scoring and stats, and points you spend on gear."], css=
+         "@keyframes ball{0%,12%{transform:translate(300px,262px)}30%{transform:translate(266px,190px)}48%,86%{transform:translate(318px,100px)}87%,90%{opacity:0;transform:translate(318px,100px)}91%{opacity:0;transform:translate(300px,262px)}100%{opacity:1;transform:translate(300px,262px)}}.ball{transform:translate(318px,100px);animation:ball 5s infinite ease-in-out}")
+    # Tamafit: the avatar curls, muscles earn XP
+    skin, hair = "#e9b98f", "#b04be0"
+    a = c(320, 170, 150, "#8b5cf633") + c(320, 170, 112, "#8b5cf644") + r(0, 286, 640, 160, "#0f0a1f") + r(196, 280, 248, 10, "#8b5cf6", 5)
+    a += p("M302 212L294 272M338 212L346 272", stroke=skin, sw=20) + p("M286 278H304M336 278H354", stroke=INK, sw=15) + p("M290 190H350L354 236H324L320 224L316 236H286Z", "#1d1530")
+    a += p("M284 128C300 118 340 118 356 128L350 196H290Z", "#0b0716") + r(311, 104, 18, 22, skin, 6) + p("M292 74C292 54 348 54 348 74V88C348 104 334 112 320 112C306 112 292 104 292 88Z", skin)
+    a += p("M284 84C276 62 284 52 280 40L298 48L304 28L320 42L338 26L342 46L362 40L354 60C360 68 358 76 354 86L344 66L332 74L322 64L310 74L298 66Z", hair)
+    a += p("M302 78L313 82M338 78L327 82", stroke=INK, sw=3.5) + c(309, 88, 3, INK) + c(331, 88, 3, INK) + p("M313 100H327", stroke=INK, sw=2.5)
+    for k in (-1, 1):
+        x = 320 + k * 38
+        bell = p(f"M{x+k*14-20} 208H{x+k*14+20}", stroke="#d8dbe8", sw=6) + r(x + k * 14 - 28, 193, 11, 30, "#6b7088", 3) + r(x + k * 14 + 17, 193, 11, 30, "#6b7088", 3)
+        a += p(f"M{x} 134L{x+k*12} 170", stroke=skin, sw=17) + g(p(f"M{x+k*12} 170L{x+k*14} 206", stroke=skin, sw=15) + bell, cls="curl", style=f"transform-origin:{x+k*12}px 170px")
+    for x, y, w, txt, col, dl in ((52, 74, 160, "Biceps +15 XP", "#22c55e", 0), (440, 64, 152, "Level 8", "#fb923c", 1.2), (440, 186, 164, "Streak x1.4", "#facc15", 2.2), (52, 190, 128, "10 kg", "#c4b5fd", 3)):
+        a += g(r(x, y, w, 44, "#0b0716", 14, f'stroke="{col}" stroke-width="2"') + t(x + w / 2, y + 30, txt, 21, col, 700, "middle"), cls="bob", style=f"animation-delay:-{dl}s")
+    card("tamafit.svg", "#22124d", a, "Tamafit", "iOS, Android", ["A 3D avatar that trains with you and levels up", "muscle by muscle, from Rookie to Champion."], soft="#cfc3f5", css="@keyframes curl{0%,15%{transform:scaleY(1)}55%,70%{transform:scaleY(-.75)}100%{transform:scaleY(1)}}.curl{animation:curl 2.6s infinite ease-in-out}")
+    # The Spider: Golden Gate, its cables carrying light like fibre
+    a = c(470, 150, 62, "#ffd9a0") + p("M0 220C90 150 170 200 250 178C360 146 470 204 640 160V300H0Z", "#c4694f")
+    cable = "M-20 120C30 190 90 190 150 66C230 226 410 226 490 66C550 190 610 190 660 120"
+    for x in range(10, 640, 20):
+        a += p(f"M{x} 236V{ 236-34 if not (120<x<180 or 460<x<520) else 236-70}", stroke="#8e2a1c", sw=2)
+    a += r(0, 232, 640, 13, "#b8371f")
+    for x in (150, 490):
+        a += r(x - 15, 56, 10, 230, "#b8371f") + r(x + 5, 56, 10, 230, "#b8371f") + "".join(r(x - 15, y, 30, 9, "#b8371f") for y in (62, 104, 146, 188))
+    a += p(cable, stroke="#8e2a1c", sw=6) + p(cable, stroke="#fff3c4", sw=5, extra='class="fib" stroke-dasharray="26 154"') + r(0, 286, 640, 160, "#13263c") + p("M40 262H120M200 270H330M400 260H470M540 272H600", stroke="#ffffff66", sw=3)
+    card("the-spider.svg", "#f0a368", a, "The Spider", "San Francisco", ["Full-stack engineer. Built HexMAP features to", "plan fibre networks across the United States."], css="@keyframes fib{to{stroke-dashoffset:-180}}.fib{animation:fib 2.4s infinite linear}")
+    # Visiperf: services exchanging messages
+    boxes = ((42, 52, "Products", COLS[0]), (42, 186, "Invoicing", COLS[1]), (258, 119, "Gateway", WHITE), (474, 52, "App", COLS[4]), (474, 186, "App", COLS[4]))
+    wires = ("M166 87C220 87 210 154 258 154", "M166 221C220 221 210 154 258 154", "M382 154C430 154 420 87 474 87", "M382 154C430 154 420 221 474 221")
+    a = "".join(p(w, stroke="#5d8df0", sw=6) + p(w, stroke=WHITE, sw=7, extra=f'class="pk" pathLength="100" stroke-dasharray="7 93" style="animation-delay:-{i*.7}s"') for i, w in enumerate(wires))
+    for x, y, n, col in boxes:
+        a += r(x, y, 124, 70, "#0a2a66", 12, f'stroke="{col}" stroke-width="3"') + c(x + 16, y + 14, 4.5, col, 'class="led"') + t(x + 62, y + 47, n, 23, WHITE, 700, "middle")
+    a += r(0, 286, 640, 160, "#0a2150")
+    card("visiperf.svg", "#1450c8", a, "Visiperf", "2020 to 2023", ["Full-stack developer. Built the products service,", "a new invoicing service and the gateways."], soft="#c3d5fb", css="@keyframes pk{from{stroke-dashoffset:7}to{stroke-dashoffset:-93}}.pk{animation:pk 2.8s infinite linear}")
+    # G-SCOP: a robot arm and its reward curve
+    a = r(330, 40, 270, 206, "#0c2b2b", 12) + "".join(p(f"M350 {y}H580", stroke="#1f4a48", sw=2) for y in (84, 128, 172)) + p("M352 222H582M352 222V60", stroke="#6fa8a2", sw=3)
+    a += p("M356 214L376 206L390 212L410 188L426 196L446 150L462 160L484 112L502 118L526 86L546 90L578 74", stroke="#7be0a8", sw=5, extra='class="lrn" pathLength="100" stroke-dasharray="100"') + t(364, 72, "reward", 19, "#a9d3cd")
+    a += r(60, 262, 230, 24, "#0c2b2b", 4) + p("M96 262L104 226H156L164 262Z", "#e2982b")
+    arm = p("M130 228L122 142", stroke="#f2b33d", sw=24) + c(130, 228, 15, INK) + c(122, 142, 14, INK) + g(p("M122 142L208 112", stroke="#f2b33d", sw=19) + c(208, 112, 10, INK) + p("M208 112V142M194 158V142H222V158", stroke="#dfe9ea", sw=7), cls="arm")
+    a += arm + r(192, 236, 32, 26, COLS[2], 4) + r(236, 236, 32, 26, COLS[0], 4) + r(0, 286, 640, 160, "#0f3a3a")
+    card("g-scop.svg", "#1c5c5a", a, "G-SCOP lab", "Summer 2020", ["AI developer. Trained reinforcement learning", "models for industry, in TensorFlow."], soft="#bfe0d8", css="@keyframes lrn{0%{stroke-dashoffset:100}70%,100%{stroke-dashoffset:0}}.lrn{animation:lrn 6s infinite}@keyframes arm{to{transform:rotate(17deg)}}.arm{transform-origin:122px 142px;animation:arm 2.2s infinite alternate ease-in-out}")
+    # UTBM: degree
+    a = p("M0 236C130 170 250 214 360 190C480 164 560 200 640 176V300H0Z", "#5b6f9c")
+    a += r(120, 150, 400, 136, "#e6ebf3") + p("M286 150L320 122L354 150Z", "#c9d3e2") + r(108, 142, 424, 12, "#c9d3e2", 3)
+    for i in range(8):
+        a += "" if i in (3, 4) else r(140 + i * 46, 174, 28, 34, "#4d7398", 2) + r(140 + i * 46, 224, 28, 34, "#4d7398", 2)
+    a += r(280, 196, 80, 90, "#33476b") + p("M320 196V286", stroke="#e6ebf3", sw=3)
+    a += g(p("M320 20L404 54L320 88L236 54Z", INK) + p("M274 72V100C294 116 346 116 366 100V72L320 90Z", "#22354d") + p("M320 54L392 66V100", stroke="#f2b33d", sw=4) + c(392, 104, 7, "#f2b33d"), cls="bob")
+    a += r(0, 286, 640, 160, "#22304f")
+    card("utbm.svg", "#8ea4cf", a, "UTBM", "2020 to 2023", ["Engineering degree, a master's in computer", "science. Before that, a two-year degree at IUT2."], soft="#cbd6ee")
 
 
 OUT.mkdir(exist_ok=True)
+for old in OUT.glob("*.svg"):
+    old.unlink()
 hero(True); hero(False); cards()
