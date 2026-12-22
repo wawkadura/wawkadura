@@ -12,9 +12,13 @@ FONTS = {w: hb.Font(hb.Face((HERE / f"familjen-{w}.ttf").read_bytes())) for w in
 INK, WHITE, RED, GREEN, SUIT = "#0f1b2a", "#f6f9fc", "#d8432f", "#2f9e6a", "#22354d"
 
 
+def shape(s, w=700):
+    buf = hb.Buffer(); buf.add_str(s); buf.guess_segment_properties(); hb.shape(FONTS[w], buf)
+    return buf
+
+
 def t(x, y, s, size=20, fill=INK, w=500, anchor="start"):
-    font = FONTS[w]
-    buf = hb.Buffer(); buf.add_str(s); buf.guess_segment_properties(); hb.shape(font, buf)
+    font, buf = FONTS[w], shape(s, w)
     k = size / font.face.upem
     width = sum(p.x_advance for p in buf.glyph_positions) * k
     x -= {"start": 0, "middle": width / 2, "end": width}[anchor]
@@ -208,7 +212,8 @@ def hero(night):
                 o += c(x, y, 1 + i % 3 * .5, WHITE, f'class="led" style="animation-duration:{3+i%5}s;animation-delay:-{i%7}s" opacity=".7"')
     o += skyline(far, win1, ((-10, 430, 74), (330, 400, 66), (404, 470, 84), (470, 350, 60), (1170, 300, 60)), 1)
     o += t(44, 96, "El Walid", 74, txt, 700) + t(44, 168, "Kadura", 74, txt, 700) + t(46, 211, "Senior Tech Lead", 32, "#ffc861" if night else "#a8321f", 700)
-    for i, line in enumerate(("I run engineering like a company.", "The staff are AI agents.")):
+    o += r(302, 184, 74, 34, "#ffc861" if night else "#a8321f", 17) + t(339, 210, "10x", 26, INK if night else WHITE, 700, "middle")
+    for i, line in enumerate(("I run engineering like a company.", "One engineer, the output of ten.")):
         o += t(46, 246 + i * 29, line, 24, sub, 500)
 
     # ground and basement
@@ -309,7 +314,7 @@ def hero(night):
     tickets, css = zip(*(journey(i, *q, len(trips)) for i, q in enumerate(trips)))
     o += "".join(tickets) + "</g>"
     lift = "".join(f"{max(i*20-5,0)}%,{min(i*20+5,100)}%{{transform:translateY({-132*q}px)}}" for i, q in enumerate((0, 2, 1, 3, 1, 0)))
-    svg(f"hq-{'night' if night else 'day'}.svg", 1200, 870, o, "El Walid Kadura, Senior Tech Lead. I run engineering like a company, and the staff are AI agents",
+    svg(f"hq-{'night' if night else 'day'}.svg", 1200, 870, o, "El Walid Kadura, Senior Tech Lead. 10x engineer. I run engineering like a company, with AI agents as the staff",
         "Someone in a suit works at a computer. The screen projects an office building, KADURA HQ, cut open to show AI agents at work: product managers, orchestrators, coders, testers and reviewers. Under the street, a server hall of memory and context powers every floor. Tickets leave the screen, cross the building and come back approved.",
         "".join(css) + "@keyframes lift{" + lift + "}" + """
 .lift{animation:lift 24s infinite ease-in-out}
@@ -340,9 +345,12 @@ def image(name, x, y, w, h, extra=""):
     return f'<image x="{x}" y="{y}" width="{w}" height="{h}" preserveAspectRatio="xMidYMid slice" href="data:image/{kind};base64,{data}" {extra}/>'
 
 
-def card(name, bg, art, title, note, lines, soft="#c6d4e2", css=""):
+def card(name, bg, art, title, note, lines, soft="#c6d4e2", css="", link=False):
+    link_w = lambda s: round(30 + sum(q.x_advance for q in shape(s).glyph_positions) * 23 / FONTS[700].face.upem)
     o = '<defs><clipPath id="k"><rect width="640" height="440" rx="20"/></clipPath><linearGradient id="v" x2="0" y2="1"><stop stop-color="#000" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity=".75"/></linearGradient></defs><g clip-path="url(#k)">' + r(0, 0, 640, 440, bg) + art
-    o += t(32, 338, title, 40, WHITE, 700) + (t(608, 338, note, 23, soft, 700, "end") if note else "")
+    o += t(32, 338, title, 40, WHITE, 700) + (t(608 - 30 * link, 338, note, 23, WHITE if link else soft, 700, "end") if note else "")
+    if link:
+        o += p("M588 336L602 322M590 321H603V334", stroke=WHITE, sw=3.5) + r(608 - link_w(note), 346, link_w(note), 3, WHITE, 1.5)
     for i, line in enumerate(lines):
         o += t(32, 376 + i * 31, line, 24, soft)
     svg(name, 640, 440, o + "</g>", title, " ".join(lines), css)
@@ -359,7 +367,7 @@ def cards():
     a += g(g(image("golfn-shop.webp", 0, 0, 142, 284), "translate(486 48) rotate(7)"), cls="bob", style="animation-delay:-2.3s")
     a += g(image("golfn-gps.webp", 382, 14, 156, 313), cls="bob")
     a += image("golfn-logo.svg", 32, 92, 226, 54) + t(32, 184, "Golf is hard. Earning", 22, WHITE, 500) + t(32, 211, "from it is simple.", 22, WHITE, 500)
-    card("golfn.svg", "#0c120e", a + r(0, 286, 640, 160, "#0c120e"), "GolfN", "golfn.com", ["The golf app that rewards your game: 3D GPS,", "scoring and stats, and points you spend on gear."])
+    card("golfn.svg", "#0c120e", a + r(0, 286, 640, 160, "#0c120e"), "GolfN", "golfn.com", link=True, lines=["The golf app that rewards your game: 3D GPS,", "scoring and stats, and points you spend on gear."])
     # Tamafit: the real 3D avatar, ten frames of its curl
     W, H, k = AVATAR[0], AVATAR[1], 276 / AVATAR[1]
     a = image("tamafit-gym.webp", 0, -60, 640, 427) + c(320, 160, 138, "#8b5cf655") + '<ellipse cx="320" cy="278" rx="120" ry="12" fill="#8b5cf6"/>'
@@ -367,7 +375,7 @@ def cards():
     a += image("tamafit-logo.webp", 34, 30, 76, 76) + t(122, 80, "Tamafit", 34, WHITE, 700) + image("tamafit-medal.webp", 482, 24, 108, 108)
     for x, y, w, txt, col, dl in ((40, 150, 168, "Biceps +15 XP", "#22c55e", 0), (462, 152, 152, "Warrior", "#facc15", 1.2), (450, 218, 164, "Streak x1.4", "#fb923c", 2.2), (62, 216, 128, "Level 8", "#c4b5fd", 3)):
         a += g(r(x, y, w, 44, "#0b0716", 14, f'stroke="{col}" stroke-width="2"') + t(x + w / 2, y + 30, txt, 21, col, 700, "middle"), cls="bob", style=f"animation-delay:-{dl}s")
-    card("tamafit.svg", "#0f0a1f", a + r(0, 286, 640, 160, "#0f0a1f"), "Tamafit", "tamafit.app", ["A 3D avatar that trains with you and levels up", "muscle by muscle, from Rookie to Champion."], soft="#cfc3f5",
+    card("tamafit.svg", "#0f0a1f", a + r(0, 286, 640, 160, "#0f0a1f"), "Tamafit", "tamafit.app", link=True, lines=["A 3D avatar that trains with you and levels up", "muscle by muscle, from Rookie to Champion."], soft="#cfc3f5",
          css=f"@keyframes curl{{to{{transform:translateX({-W*k*9:.1f}px)}}}}.curl{{animation:curl .62s infinite alternate steps(10,jump-none)}}")
     # agent teams: six offices, one agent per trade, on the same bus
     a, cells = "", ("Marketing", "Customer service", "Design", "Finance", "Knowledge", "News")
@@ -457,18 +465,38 @@ def cards():
     a += r(16, 14, 98, 262, "#0d2a6b", 10, 'stroke="#f6f9fc" stroke-width="3"') + t(65, 42, "Gateway", 21, WHITE, 700, "middle")
     for i in range(7):
         a += r(28, 58 + i * 29, 74, 21, "#081c47", 4) + r(35, 66 + i * 29, 18 + i * 17 % 32, 5, "#6fa3ff", 2, f'class="led" style="animation-delay:-{i*.27:.2f}s"') + c(93, 68.5 + i * 29, 3, "#7be0a8", f'class="led" style="animation-delay:-{i*.5}s"')
-    card("visiperf.svg", "#0a1f4d", a, "Visiperf", "Go, gRPC, PostgreSQL", ["Back end in microservices: the products service,", "a new invoicing service and the gateways."], soft="#c3d5fb", css=PK)
+    card("visiperf.svg", "#0a1f4d", a, "Visiperf", "visiperf.io", link=True, lines=["Go and gRPC microservices: the products service,", "a new invoicing service and the gateways."], soft="#c3d5fb", css=PK)
     # Master's degree
     a = c(320, 130, 210, "#ffffff14") + c(320, 130, 140, "#ffffff14") + r(0, 286, 640, 160, "#22304f")
     a += g(r(150, 96, 340, 176, "#fbf6e8", 6) + r(162, 108, 316, 152, "none", 3, 'stroke="#c9a24b" stroke-width="3"') + t(320, 168, "Computer science", 28, INK, 700, "middle") + "".join(r(320 - w / 2, 184 + i * 14, w, 5, "#b9b2a0", 2) for i, w in enumerate((210, 160))) + p("M196 236C214 214 224 250 240 232S262 236 272 230", stroke="#22354d", sw=3)
            + p("M412 232L400 286L418 274L436 286L424 232Z", RED) + c(418, 224, 25, "#f2b33d") + c(418, 224, 17, "#fbd77c") + p("M409 224L416 231L428 217", stroke="#9a6a12", sw=4), cls="bob", style="animation-duration:4s")
     a += g(p("M320 14L412 50L320 86L228 50Z", INK) + p("M272 69V96C294 112 346 112 368 96V69L320 88Z", "#22354d") + p("M320 50L396 62V96", stroke="#f2b33d", sw=4) + c(396, 100, 7, "#f2b33d"), cls="bob")
     a += "".join(r(0, 0, 9, 14, COLS[i % 5] if i % 2 else "#f2b33d", 2, f'class="conf" style="--x:{24 + i * 97 % 600}px;animation-delay:-{i*.43:.2f}s"') for i in range(20))
-    card("masters-degree.svg", "#5870a6", a + r(0, 286, 640, 160, "#22304f"), "Master's degree", "", ["Computer science engineering degree from UTBM,", "University of Technology, Belfort-Montbéliard."], soft="#cbd6ee",
+    card("masters-degree.svg", "#5870a6", a + r(0, 286, 640, 160, "#22304f"), "Master's degree", "utbm.fr", link=True, lines=["Computer science engineering degree from UTBM,", "University of Technology, Belfort-Montbéliard."], soft="#cbd6ee",
          css=".conf{opacity:.9;animation:conf 8s infinite linear}@keyframes conf{from{transform:translate(var(--x),-20px)}to{transform:translate(calc(var(--x) + 24px),300px) rotate(540deg)}}")
+
+
+def ten():
+    """One engineer, then ten agents clock in, one after the other, and the counter follows."""
+    jobs = ("Feature", "Bug fix", "Tests", "Review", "Release", "Design", "Docs", "Support", "Campaign", "Video")
+    D = 14
+    o = '<defs><clipPath id="k"><rect width="1200" height="430" rx="18"/></clipPath></defs><g clip-path="url(#k)">' + r(0, 0, 1200, 430, "#0a1524") + r(0, 0, 420, 430, "#122842")
+    css = ""
+    for i in range(10):
+        a, b = 100 * (.4 + i * .5) / D, 100 * (.9 + i * .5) / D
+        css += f"@keyframes n{i}{{0%,{a:.2f}%{{opacity:0}}{a+.01:.2f}%" + (f",100%{{opacity:1}}}}" if i == 9 else f",{b:.2f}%{{opacity:1}}{b+.01:.2f}%,100%{{opacity:0}}}}")
+        css += f"@keyframes a{i}{{0%,{a:.2f}%{{opacity:.13;transform:translateY(10px)}}{a+3:.2f}%,98%{{opacity:1;transform:none}}100%{{opacity:.13}}}}"
+        o += g(t(210, 196, f"{i+1}x", 170, "#ffc861", 700, "middle"), style=f"opacity:{int(i == 9)};animation:n{i} {D}s -8s infinite")
+        x, y = 512 + i % 5 * 148, 146 + i // 5 * 194
+        col = COLS[i % 5]
+        k = r(x - 66, y - 118, 132, 172, "#dfe8f0", 10) + r(x - 66, y - 118, 132, 34, col, 10) + r(x - 66, y - 98, 132, 14, col) + t(x, y - 93, jobs[i], 24, WHITE, 700, "middle")
+        k += g(desk(0, 0, col, i * .7 + .2), f"translate({x-15} {y+48}) scale(1.28)")
+        o += g(k, style=f"animation:a{i} {D}s -8s infinite")
+    o += t(210, 262, "engineer", 58, WHITE, 700, "middle") + t(210, 322, "One of me. A system of", 27, "#b9cfe4", 500, "middle") + t(210, 356, "agents I built myself.", 27, "#b9cfe4", 500, "middle")
+    svg("10x.svg", 1200, 430, o + "</g>", "10x engineer", "A counter climbs from 1x to 10x while ten AI agents start work side by side: " + ", ".join(jobs).lower() + ".", css)
 
 
 OUT.mkdir(exist_ok=True)
 for old in OUT.glob("*.svg"):
     old.unlink()
-hero(True); hero(False); cards()
+hero(True); hero(False); ten(); cards()
