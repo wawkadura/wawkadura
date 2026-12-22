@@ -1,58 +1,41 @@
-![Header Banner](Banner.png)
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/studio-night.svg">
+  <img src="assets/studio-day.svg" width="100%" alt="El Walid Kadura. I run a software studio where the staff are agents. Cutaway of a building: V takes the brief, the PM writes tickets, a server dispatches five coders at once, a tester can say no, and Walid has the last word from a deckchair.">
+</picture>
+</p>
 
-# Hello! 👋 I'm [El Walid Kadura](https://elwalidkadura.com)
+I'm a full-stack engineer. These days, most of my work is building the system that builds the software: agents that plan, code, test and review, and the rules that keep them honest.
 
-🚀 Full Stack Software Engineer | 🎨 Web & Mobile App Specialist | 🌌 Exploring new tech horizons
+## How a ticket gets through the building
 
+1. **I talk to V.** By voice or text, from my phone or my watch. V is allowed to talk to one agent only: the PM.
+2. **The PM writes the tickets.** From there a plain server takes over. It launches, tracks, retries and closes the work, so nothing depends on a model remembering to.
+3. **Up to five coders work at once.** One ticket, one session, one isolated git worktree.
+4. **A tester starts on its own.** No proof, no pass. If something is broken, the ticket goes back to the same coder with a report. You can watch one get sent back in the picture.
+5. **I have the last word.** I look at the result and close the ticket.
 
-## 🌐 Get to Know Me
+## What's inside
 
-- 💼 Specializing in web/mobile development, adept at both frontend and backend.
-- 🌍 A passionate traveler, I love exploring the world to discover breathtaking landscapes and immerse myself in diverse cultures.
-- 🎨 Merging art with technology on [edub.designer](https://www.instagram.com/edub.designer/) where I showcase AI-driven artistic work on Instagram.
-- 💡 Providing freelance services via [Kadura Web Services](https://kadurawebservices.com/) - Helping businesses thrive online!
+<p align="center">
+  <img src="assets/v.svg" width="410" alt="V: my voice assistant. I talk, it briefs the PM. When something needs me, it calls my phone.">
+  <img src="assets/edub-dev.svg" width="410" alt="Edub Dev: the control room. One ticket, one agent session, then an automatic tester.">
+  <img src="assets/code-review.svg" width="410" alt="Code review: agents push branches. I read the diff on my phone, comment a line, and the agent gets the message.">
+  <img src="assets/edub-design.svg" width="410" alt="Edub Design: agents draw the screens. I pin a comment on a button, and one of them goes and fixes it.">
+  <a href="https://election-2027.web.app"><img src="assets/election-2027.svg" width="410" alt="Présidentielle 2027: neutral facts on the French election, every one sourced and dated. 61 documents, a website, open data, and an MCP server with 11 tools."></a>
+  <img src="assets/daily-apps.svg" width="410" alt="Daily apps: to-dos, notes, TV, travels and games in one monorepo, on the web and on my wrist.">
+</p>
 
-- 🖥 Deeply passionate about optimizing systems and creating user-centric solutions.
-- 📖 Lifelong learner, always hungry for knowledge.
-## 🛠️ Tech Stack
-<div>
-    <img src="https://img.shields.io/badge/-Golang-00ADD8?style=flat-square&logo=go&logoColor=white" />
-    <img src="https://img.shields.io/badge/-TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" />
-    <img src="https://img.shields.io/badge/-TailwindCSS-38B2AC?style=flat-square&logo=tailwind-css&logoColor=white" />
-    <img src="https://img.shields.io/badge/-JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black" />
-    <img src="https://img.shields.io/badge/-Python-3776AB?style=flat-square&logo=python&logoColor=white" />
-    <img src="https://img.shields.io/badge/-CSharp-239120?style=flat-square&logo=csharp&logoColor=white" />
-    <img src="https://img.shields.io/badge/-C++-00599C?style=flat-square&logo=cplusplus&logoColor=white" />
-</div>
-<div>
-    <img src="https://img.shields.io/badge/-React-61DAFB?style=flat-square&logo=react&logoColor=black" />
-    <img src="https://img.shields.io/badge/-Next.js-000000?style=flat-square&logo=next.js" />
-    <img src="https://img.shields.io/badge/-NestJS-E0234E?style=flat-square&logo=nestjs&logoColor=white" />
-    <img src="https://img.shields.io/badge/-Angular-de002d?style=flat-square&logo=angular&logoColor=white" />
-</div>
-<div>
-    <img src="https://img.shields.io/badge/-PostgreSQL-2f5b8b?style=flat-square&logo=Postgresql&logoColor=white" />
-    <img src="https://img.shields.io/badge/-MySQL-005983?style=flat-square&logo=mysql&logoColor=white" />
-</div>
-<div>
-    <img src="https://img.shields.io/badge/-Firebase-FFCA28?style=flat-square&logo=firebase&logoColor=black" />
-    <img src="https://img.shields.io/badge/-Postman-f26633?style=flat-square&logo=postman&logoColor=white" />
-    <img src="https://img.shields.io/badge/-Git-black?style=flat-square&logo=git" />
-</div>
+**Présidentielle 2027** is public: [visit the site](https://election-2027.web.app) or [read the code](https://github.com/wawkadura/presidentielle-2027). The others are private. Edub Dev is built on the open-source [Cloud CLI](https://github.com/siteboon/claudecodeui).
 
-## 📈 GitHub Stats
+## What I build with
 
-[![GitHub Streak](https://github-readme-streak-stats.herokuapp.com?user=wawkadura&theme=dark&border_radius=9.8)](https://git.io/streak-stats) ![Quiec's github stats](https://github-readme-stats.vercel.app/api/top-langs/?username=wawkadura&theme=dark&layout=compact)
+**Agents:** Claude Code, Codex, MCP servers, skills, hooks, persistent memory, voice with ElevenLabs<br>
+**Apps:** TypeScript, React, Next.js, React Native, Kotlin for Android and Wear OS, Go, Python<br>
+**Underneath:** PostgreSQL, Drizzle, Turborepo, Docker, nginx, Cloudflare Workers, Firebase
 
-## 📫 Let's Connect
+## Say hello
 
-- 📧 [Email](mailto:elwalid.kadura@gmail.com)
-- 🌐 [Portfolio](https://elwalidkadura.com)
-- 🔗 [LinkedIn](https://www.linkedin.com/in/elwalid-kadura/)
-- 📸 [Instagram](https://www.instagram.com/elwalidkadura/)
+[Portfolio](https://elwalidkadura.com) · [LinkedIn](https://www.linkedin.com/in/elwalid-kadura/) · [Email](mailto:elwalid.kadura@gmail.com) · [Instagram](https://www.instagram.com/elwalidkadura/) · [AI art at edub.designer](https://www.instagram.com/edub.designer/)
 
-🎉 Thank you for stopping by! Don't forget to star ⭐ my repositories if you find them interesting!
-
-<img src="https://profile-counter.glitch.me/wawkadura/count.svg"> 
-
-![Bottom Banner](Bottom_down.svg)
+<sub>Every picture here is an SVG drawn by [one Python script](studio/build.py). It is daytime in light mode and night in dark mode.</sub>
