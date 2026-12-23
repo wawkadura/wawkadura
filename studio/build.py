@@ -1,7 +1,7 @@
 """Draws every picture of the profile README. Run: pip install uharfbuzz && python3 studio/build.py
 
 Text is converted to outlines, so the pictures need no font on the reader's side.
-All motion is CSS and stops under prefers-reduced-motion.
+All motion is CSS. It plays for everyone, including readers who ask for reduced motion.
 """
 import base64, math, pathlib
 import uharfbuzz as hb
@@ -64,13 +64,13 @@ BASE_CSS = """
 @keyframes led{from{opacity:1}to{opacity:.25}}
 @keyframes ring{from{transform:scale(.6);opacity:.9}to{transform:scale(1.5);opacity:0}}
 """
-STILL = "@media (prefers-reduced-motion:reduce){*{animation:none!important}.ticket{display:none}}"
+
 
 
 def svg(name, w, h, body, title, desc, css=""):
     (OUT / name).write_text(
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-labelledby="a b">'
-        f'<title id="a">{title}</title><desc id="b">{desc}</desc><style>{BASE_CSS}{css}{STILL}</style>{body}</svg>\n')
+        f'<title id="a">{title}</title><desc id="b">{desc}</desc><style>{BASE_CSS}{css}</style>{body}</svg>\n')
 
 
 COLS = ["#2f8fd0", "#e2982b", "#d8573f", "#7a6bd0", "#2f9e8a"]
